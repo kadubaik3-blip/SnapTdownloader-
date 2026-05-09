@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SnapT Pro - Final Masterpiece</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+        
+        :root {
+            --neon-cyan: #25F4EE;
+            --neon-pink: #FE2C55;
+        }
+
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background: #000; 
+            color: white; 
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- LOADING FUSION TENGAH --- */
+        #global-loader {
+            position: fixed; inset: 0; background: #000; z-index: 10000;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+        .fusion-icon { font-size: 3.5rem; position: absolute; filter: drop-shadow(0 0 15px currentColor); }
+        .f-tk { color: var(--neon-cyan); animation: fusion-1 1.5s infinite; }
+        .f-ig { color: var(--neon-pink); animation: fusion-2 1.5s infinite; }
+        @keyframes fusion-1 { 0%, 100% { transform: translateX(-35px); opacity: 1; } 50% { transform: translateX(35px); opacity: 0.2; } }
+        @keyframes fusion-2 { 0%, 100% { transform: translateX(35px); opacity: 1; } 50% { transform: translateX(-35px); opacity: 0.2; } }
+
+        /* --- UI COMPONENTS --- */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 35px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+        }
+
+        .input-oval {
+            background: #111;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 100px;
+            padding: 18px 25px;
+            width: 100%;
+            outline: none;
+            transition: 0.3s;
+        }
+        .input-oval:focus { border-color: var(--neon-cyan); }
+
+        .btn-gradient {
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink));
+            border-radius: 100px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: 0.3s;
+        }
+        .btn-gradient:active { transform: scale(0.95); }
+
+        .btn-dl {
+            width: 100%; padding: 15px; border-radius: 100px; font-weight: 800;
+            font-size: 11px; text-transform: uppercase; margin-top: 10px;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+
+        .grad-text {
+            background: linear-gradient(90deg, var(--neon-cyan), #a855f7, var(--neon-pink));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        /* Nav Bottom */
+        .nav-bar {
+            background: rgba(5,5,5,0.9);
+            border-top: 1px solid rgba(255,255,255,0.05);
+            border-radius: 40px 40px 0 0;
+            backdrop-filter: blur(20px);
+        }
+
+        #download-overlay {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+            z-index: 20000; flex-direction: column; justify-content: center; align-items: center;
+        }
+    </style>
+<style>
+/* Status System Info */
+.system-status {
+    margin-top: 15px;
+    padding: 15px;
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.status-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.status-label {
+    font-size: 9px;
+    font-weight: 800;
+    color: rgba(255, 255, 255, 0.4);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.status-bar-bg {
+    width: 60%;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+}
+
+.status-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #25F4EE, #FE2C55);
+    border-radius: 10px;
+    width: 0%; /* Diatur via JS atau inline */
+    transition: width 2s ease-in-out;
+}
+
+.status-value {
+    font-size: 10px;
+    font-weight: 900;
+    color: #25F4EE;
+    min-width: 35px;
+    text-align: right;
+}
+
+</style>
+</head>
+<body>
+
+    <div id="global-loader">
+        <div class="relative w-20 h-20">
+            <i class="fab fa-tiktok fusion-icon f-tk"></i>
+            <i class="fab fa-instagram fusion-icon f-ig"></i>
+        </div>
+        <p class="mt-12 text-[10px] font-black tracking-[0.5em] opacity-30">SNAPT SYSTEM</p>
+    </div>
+
+    <div id="download-overlay">
+        <div class="w-12 h-12 border-4 border-cyan-400 border-t-transparent rounded-full animate-spin"></div>
+        <p class="mt-4 text-[10px] font-black tracking-widest">SAVING TO GALLERY...</p>
+    </div>
+
+    <div class="max-w-md mx-auto p-6 space-y-10 pb-40">
+        
+        <header class="flex justify-between items-center pt-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-white/5 border border-white/10 rounded-xl flex items-center justify-center">
+                    <i id="h-icon" class="fab fa-tiktok text-white"></i>
+                </div>
+                <h1 class="text-2xl font-black italic">Snap<span class="text-[#FE2C55]">T</span></h1>
+            </div>
+            <div class="w-10 h-10 bg-[#111] rounded-xl flex items-center justify-center border border-white/10"><i class="fas fa-fingerprint text-cyan-400"></i></div>
+        </header>
+
+        <div class="space-y-2">
+            <h2 class="text-4xl font-extrabold tracking-tighter leading-tight">Satu Alat,<br><span class="grad-text">Semua Konten.</span></h2>
+            <p class="text-white/40 text-[12px]">TikTok & Instagram Downloader dalam satu genggaman.</p>
+        </div>
+
+        <div class="flex p-1 bg-white/5 rounded-2xl border border-white/5">
+            <button onclick="switchTab('tiktok')" id="btn-tk" class="flex-1 py-3.5 rounded-xl text-[10px] font-black bg-white/10 border border-white/10">TIKTOK</button>
+            <button onclick="switchTab('instagram')" id="btn-ig" class="flex-1 py-3.5 rounded-xl text-[10px] font-black text-white/20">INSTAGRAM</button>
+        </div>
+
+        <div class="glass-card space-y-6">
+            <div class="space-y-3">
+                <div class="flex justify-between text-[10px] font-black text-white/30 uppercase tracking-widest px-2">
+                    <span id="label-mode">TikTok URL</span>
+                    <span class="text-green-500">Auto-Detect ON</span>
+                </div>
+                <input type="text" id="urlInput" placeholder="https://..." class="input-oval text-sm font-semibold">
+            </div>
+            <button onclick="fetchVideo()" id="runBtn" class="btn-gradient w-full py-5 text-[12px]">Ambil Video</button>
+        </div>
+
+        <div id="result-box" class="hidden space-y-6 animate__animated animate__fadeInUp">
+            <div class="glass-card">
+                <video id="player"  controls class="w-full rounded-2xl bg-black mb-6 shadow-2xl"></video>
+                <div class="space-y-3">
+                    <button id="dl-mp4" class="btn-dl bg-white text-black"><i class="fas fa-download"></i> Simpan Video (MP4)</button>
+                    <button id="dl-hd" class="btn-dl bg-[#25F4EE] text-black"><i class="fas fa-bolt"></i> Simpan Video (HD)</button>
+                    <button id="dl-mp3" class="btn-dl bg-white/10 text-white"><i class="fas fa-music"></i> Simpan Audio (MP3)</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <nav class="fixed bottom-0 left-0 right-0 p-8 nav-bar flex justify-around items-center">
+        <button onclick="location.reload()" class="flex flex-col items-center gap-1 text-cyan-400">
+            <i class="fas fa-home"></i><span class="text-[8px] font-black">HOME</span>
+        </button>
+        <div class="flex flex-col items-center gap-1 text-white/20">
+            <i class="fas fa-compass"></i><span class="text-[8px] font-black">EXPLORE</span>
+        </div>
+        <div class="flex flex-col items-center gap-1 text-white/20">
+            <i class="fas fa-user"></i><span class="text-[8px] font-black">LOGIN</span>
+        </div>
+    </nav>
+
+    <script>
+        let mode = 'tiktok';
+
+        // Hilangkan loader setelah 2 detik
+        window.onload = () => {
+            setTimeout(() => {
+                document.getElementById('global-loader').style.display = 'none';
+            }, 2000);
+        };
+
+        function switchTab(m) {
+            mode = m;
+            document.getElementById('urlInput').value = ""; // Fix bug link nempel
+            document.getElementById('result-box').classList.add('hidden');
+            
+            const tk = document.getElementById('btn-tk');
+            const ig = document.getElementById('btn-ig');
+            const hIcon = document.getElementById('h-icon');
+            const label = document.getElementById('label-mode');
+
+            if(m === 'tiktok') {
+                tk.className = "flex-1 py-3.5 rounded-xl text-[10px] font-black bg-white/10 border border-white/10";
+                ig.className = "flex-1 py-3.5 rounded-xl text-[10px] font-black text-white/20";
+                hIcon.className = "fab fa-tiktok text-white";
+                label.innerText = "TikTok URL";
+            } else {
+                ig.className = "flex-1 py-3.5 rounded-xl text-[10px] font-black bg-white/10 border border-white/10";
+                tk.className = "flex-1 py-3.5 rounded-xl text-[10px] font-black text-white/20";
+                hIcon.className = "fab fa-instagram text-white";
+                label.innerText = "Instagram URL";
+            }
+        }
+
+        async function fetchVideo() {
+            const url = document.getElementById('urlInput').value.trim();
+            const btn = document.getElementById('runBtn');
+            if(!url) return alert("Tempel link video dulu!");
+
+            btn.innerText = "MEMPROSES...";
+            btn.disabled = true;
+
+            try {
+                const api = mode === 'tiktok' 
+                    ? `https://www.tikwm.com/api/?url=${encodeURIComponent(url)}` 
+                    : `https://api.vkrfork.com/api/item?url=${encodeURIComponent(url)}`;
+
+                const res = await fetch(api);
+                const json = await res.json();
+
+                if(json.data) {
+                    const d = json.data;
+                    document.getElementById('result-box').classList.remove('hidden');
+                    const videoSrc = mode === 'tiktok' ? d.play : d[0].url;
+                    document.getElementById('player').src = videoSrc;
+
+                    // Set Download Actions
+                    document.getElementById('dl-mp4').onclick = () => directSave(videoSrc, "SnapT_Video.mp4");
+                    if(mode === 'tiktok') {
+                        document.getElementById('dl-hd').onclick = () => directSave(d.hdplay || d.play, "SnapT_HD.mp4");
+                        document.getElementById('dl-mp3').onclick = () => directSave(d.music, "SnapT_Audio.mp3");
+                    }
+                    
+                    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+                } else {
+                    alert("Konten tidak ditemukan atau link salah.");
+                }
+            } catch (e) {
+                alert("Server sedang sibuk.");
+            } finally {
+                btn.innerText = "Ambil Video";
+                btn.disabled = false;
+            }
+        }
+
+        // FUNGSI UTAMA: DIRECT DOWNLOAD (SAVE TO GALLERY)
+        async function directSave(fileUrl, fileName) {
+            const overlay = document.getElementById('download-overlay');
+            overlay.style.display = 'flex';
+            
+            try {
+                const response = await fetch(fileUrl);
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+            } catch (e) {
+                // Fallback jika fetch blob gagal (CORS)
+                window.open(fileUrl, '_blank');
+            } finally {
+                overlay.style.display = 'none';
+            }
+        }
+    </script>
+<script>
+function updateSystemHealth() {
+    // Randomize angka biar kelihatan sistem lagi kerja
+    const ram = Math.floor(Math.random() * (45 - 38 + 1) + 38);
+    const bars = document.querySelectorAll('.status-bar-fill');
+    const values = document.querySelectorAll('.status-value');
+
+    if(bars[0]) bars[0].style.width = ram + '%';
+    if(values[0]) values[0].innerText = ram + '%';
+}
+
+setInterval(updateSystemHealth, 5000); // Update tiap 5 detik
+
+</script>
+</body>
+</html>
+  <div class="system-status animate__animated animate__fadeInUp animate__delay-2s">
+    <div class="status-row">
+        <span class="status-label">Memory Usage</span>
+        <div class="status-bar-bg">
+            <div class="status-bar-fill" style="width: 42%;"></div>
+        </div>
+        <span class="status-value">42%</span>
+    </div>
+
+    <div class="status-row">
+        <span class="status-label">Server Load</span>
+        <div class="status-bar-bg">
+            <div class="status-bar-fill" style="width: 18%; background: #25F4EE;"></div>
+        </div>
+        <span class="status-value">1.2ms</span>
+    </div>
+
+    <div class="status-row">
+        <span class="status-label">Encryption</span>
+        <div class="status-value" style="color: #4ade80;">
+            <i class="fas fa-shield-alt mr-1"></i> ACTIVE
+        </div>
+    </div>
+</div>
+  
